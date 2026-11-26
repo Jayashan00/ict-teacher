@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Hero3D from '../components/Hero3D.jsx';
 import ClassTree from '../components/ClassTree.jsx';
+import CircuitBg from '../components/CircuitBg.jsx';
 import LessonStage from '../components/LessonStage.jsx';
 import { useSite } from '../lib.jsx';
 
@@ -35,6 +36,7 @@ export default function Home() {
   return (
     <>
       <section className="hero">
+        <CircuitBg />
         <div className="wrap">
           <div className="hero-copy">
             <p className="hero-role"><span>{p.name}</span>{tr(p.role)}</p>
@@ -42,12 +44,18 @@ export default function Home() {
             <p className="lede">{tr(p.intro)}</p>
             <div className="btn-row" style={{ marginTop: '1.8rem' }}>
               <Link className="btn btn-gold" to="/classes">{t('cta.classes')}</Link>
-              <Link className="btn" to="/contact">{t('cta.join')}</Link>
+              <Link className="btn btn-glass" to="/contact">{t('cta.join')}</Link>
               <Greeting clip={p.greetingClips?.[lang]} label={t('cta.greeting')} close={t('cta.close')} />
             </div>
           </div>
           <Hero3D image={p.heroImage} depth={p.depthImage} alt={p.name} />
         </div>
+        <nav className="wrap rail" aria-label={t('home.choose')}>
+          <span>{t('home.choose')}</span>
+          {site.programs.map((g) => (
+            <Link key={g.id} to={`/classes/${g.id}`} className={g.group === 'ol' ? 'rail-grade' : 'rail-batch'}>{g.group === 'ol' ? g.grade : tr(g.title)}</Link>
+          ))}
+        </nav>
       </section>
 
       <section className="band band-stage">

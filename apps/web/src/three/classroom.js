@@ -139,14 +139,19 @@ export class Classroom {
     // the teacher
     this.rig = null;
     this.pointAt = new THREE.Vector3();
-    TeacherRig.load(modelUrl, { tint: isDefaultModel ? { body: '#22335C', accent: '#E0A63A' } : null, restPose: /[?&]restpose/.test(window.location.search) }).then((rig) => {
+    const place = (rig) => {
       if (!this.alive) return;
       this.rig = rig;
       rig.group.position.set(TEACHER_X, 0, 1.25);
       rig.group.rotation.y = Math.atan2(this.camera.position.x - TEACHER_X, this.camera.position.z - 1.25);
       scene.add(rig.group);
       this.emit();
-    }).catch(() => { this.modelFailed = true; this.emit(); });
+    };
+    const standIn = { tint: { body: '#22335C', accent: '#E0A63A' } };
+    TeacherRig.load(modelUrl, { tint: isDefaultModel ? standIn.tint : null, restPose: /[?&]restpose/.test(window.location.search) }).then(place)
+      // if the teacher's own character cannot be loaded, show the stand-in rather than an empty room
+      .catch(() => (isDefaultModel ? Promise.reject() : TeacherRig.load('/models/teacher-default.glb', standIn).then(place)))
+      .catch(() => { this.modelFailed = true; this.emit(); });
 
     this.onMove = (e) => {
       const r = el.getBoundingClientRect();

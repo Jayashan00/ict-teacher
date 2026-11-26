@@ -6,9 +6,9 @@ import { useSite } from '../lib.jsx';
 export function Mark() {
   return (
     <svg viewBox="0 0 48 48" aria-hidden="true">
-      <rect width="48" height="48" rx="13" fill="#16223F" />
-      <path d="M19 16l-9 8 9 8M29 16l9 8-9 8" fill="none" stroke="#FBF7EE" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx="24" cy="24" r="3.500" fill="#E39A1C" />
+      <rect width="48" height="48" rx="13" fill="#F0B23A" />
+      <path d="M19 16l-9 8 9 8M29 16l9 8-9 8" fill="none" stroke="#0B1330" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="24" cy="24" r="3.500" fill="#0B1330" />
     </svg>
   );
 }

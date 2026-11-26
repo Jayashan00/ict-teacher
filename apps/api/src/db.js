@@ -6,6 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { seed } from './seed.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -19,8 +20,13 @@ const REDIS_TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_R
 const KEY = process.env.DATA_KEY || 'ict-portfolio:data';
 export const dataMode = REDIS_URL && REDIS_TOKEN ? 'redis' : 'file';
 
-let state = null;
-let dirty = false;
+// With Redis, each request works on its own copy of the data. Vercel can run
+// several requests on one server at the same moment, and if they shared one
+// copy, a request that was only reading could wipe out a change another request
+// had not finished saving. With the local file there is one shared copy.
+const perRequest = new AsyncLocalStorage();
+const shared = { state: null, dirty: false, pending: [] };
+const box = () => (dataMode === 'redis' ? perRequest.getStore() : shared);
 
 // Upstash's REST API: one POST with the Redis command as a JSON array.
 async function redis(command) {
@@ -32,37 +38,46 @@ async function redis(command) {
 
 function writeFile() {
   const tmp = FILE + '.tmp';
-  fs.writeFileSync(tmp, JSON.stringify(state, null, 1));
+  fs.writeFileSync(tmp, JSON.stringify(shared.state, null, 1));
   fs.renameSync(tmp, FILE);
 }
 
 export const db = {
-  // Called at the start of every request. With Redis the data is read fresh each
-  // time, because each request may run on a different server.
+  // Runs one request with its own working copy (see above).
+  scope(fn) { return dataMode === 'redis' ? perRequest.run({ state: null, dirty: false, pending: [] }, fn) : fn(); },
+
+  // Called at the start of every request.
   async load() {
+    const b = box();
     if (dataMode === 'redis') {
       const raw = await redis(['GET', KEY]);
-      if (raw) state = typeof raw === 'string' ? JSON.parse(raw) : raw;
-      else { state = seed(); await redis(['SET', KEY, JSON.stringify(state)]); }
-      dirty = false;
+      if (raw) b.state = typeof raw === 'string' ? JSON.parse(raw) : raw;
+      else { b.state = seed(); await redis(['SET', KEY, JSON.stringify(b.state)]); }
       return;
     }
-    if (state) return;
+    if (b.state) return;
     if (process.env.VERCEL) throw new Error('No database is connected. In Vercel, open Storage, add an Upstash Redis database to this project, then redeploy.');
     fs.mkdirSync(DATA_DIR, { recursive: true });
     fs.mkdirSync(UPLOAD_DIR, { recursive: true });
-    if (fs.existsSync(FILE)) state = JSON.parse(fs.readFileSync(FILE, 'utf8'));
-    else { state = seed(); writeFile(); console.log('Created data/db.json with the starting content.'); }
+    if (fs.existsSync(FILE)) b.state = JSON.parse(fs.readFileSync(FILE, 'utf8'));
+    else { b.state = seed(); writeFile(); console.log('Created data/db.json with the starting content.'); }
   },
   // Marks the data as changed. Files are written straight away; Redis is written
   // by flush(), which runs before the reply is sent.
-  save() { if (dataMode === 'file') writeFile(); else dirty = true; },
-  async flush() { if (dirty) { await redis(['SET', KEY, JSON.stringify(state)]); dirty = false; } },
+  save() { if (dataMode === 'file') writeFile(); else box().dirty = true; },
+  // Something to finish before replying, such as deleting an old uploaded file.
+  defer(promise) { box().pending.push(promise); },
+  async flush() {
+    const b = box();
+    // save first, so the data never points at a file that has already been deleted
+    if (b.dirty) { await redis(['SET', KEY, JSON.stringify(b.state)]); b.dirty = false; }
+    await Promise.all(b.pending.splice(0));
+  },
 
-  get profile() { return state.profile; },
-  get programs() { return state.programs; },
-  get messages() { return state.messages; },
-  get admins() { return state.admins; },
+  get profile() { return box().state.profile; },
+  get programs() { return box().state.programs; },
+  get messages() { return box().state.messages; },
+  get admins() { return box().state.admins; },
   // the lesson voice-over: wording changes and recorded audio, one entry per step
-  get voice() { state.voice ??= { say: [], audio: [] }; return state.voice; }
+  get voice() { const st = box().state; st.voice ??= { say: [], audio: [] }; return st.voice; }
 };

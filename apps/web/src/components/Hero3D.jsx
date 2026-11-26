@@ -9,11 +9,11 @@ const CHIPS = ['</>', '01', '{ }', 'SQL', 'Py', 'www', 'AND', 'IoT'];
 function chipTexture(label) {
   const c = Object.assign(document.createElement('canvas'), { width: 256, height: 256 });
   const x = c.getContext('2d');
-  x.fillStyle = '#16223F';
+  x.fillStyle = '#FBF7EE';
   x.beginPath(); x.roundRect(8, 8, 240, 240, 56); x.fill();
   x.strokeStyle = '#E39A1C'; x.lineWidth = 6;
   x.beginPath(); x.roundRect(8, 8, 240, 240, 56); x.stroke();
-  x.fillStyle = '#FBF7EE'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillStyle = '#0B1330'; x.textAlign = 'center'; x.textBaseline = 'middle';
   x.font = `700 ${label.length > 2 ? 78 : 104}px "Bricolage Grotesque Variable", system-ui, sans-serif`;
   x.fillText(label, 128, 134);
   const t = new THREE.CanvasTexture(c);
@@ -34,17 +34,44 @@ function build(el, { image }) {
 
   const stage = new THREE.Group();
   scene.add(stage);
-  const navy = new THREE.MeshStandardMaterial({ color: '#16223F', roughness: 0.55 });
+  const navy = new THREE.MeshStandardMaterial({ color: '#22346F', roughness: 0.42, metalness: 0.25 });
   const brass = new THREE.MeshStandardMaterial({ color: '#E0A63A', roughness: 0.32, metalness: 0.55 });
 
-  // backdrop: one navy disc with a brass rim. It stays still and centred behind
-  // him, so it is always a clean circle whichever way the scene turns.
-  const halo = new THREE.Mesh(new THREE.CircleGeometry(1.3, 96), new THREE.MeshBasicMaterial({ color: '#1C2B50' }));
-  halo.position.set(0, 0.42, -0.6);
-  scene.add(halo);
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(1.33, 0.028, 16, 160), brass);
-  ring.position.copy(halo.position);
-  scene.add(ring);
+  // backdrop: a glowing portal. A lit disc, a brass rim, a ring of tick marks
+  // that turns slowly, and a soft halo of light. It stays square to the viewer.
+  const spot = (stops, size = 256) => {
+    const cv = Object.assign(document.createElement('canvas'), { width: size, height: size });
+    const cx = cv.getContext('2d'), g = cx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+    stops.forEach(([at, col]) => g.addColorStop(at, col));
+    cx.fillStyle = g; cx.fillRect(0, 0, size, size);
+    const tex = new THREE.CanvasTexture(cv);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  };
+  const portal = new THREE.Group();
+  portal.position.set(0, 0.42, -0.6);
+  scene.add(portal);
+  const glow = new THREE.Mesh(new THREE.PlaneGeometry(3.7, 3.7), new THREE.MeshBasicMaterial({ map: spot([[0, 'rgba(96,170,255,0.5)'], [0.6, 'rgba(70,120,255,0.14)'], [1, 'rgba(70,120,255,0)']]), transparent: true, depthWrite: false }));
+  glow.position.z = -0.05;
+  portal.add(glow);
+  portal.add(new THREE.Mesh(new THREE.CircleGeometry(1.3, 96), new THREE.MeshBasicMaterial({ map: spot([[0, '#3A58B8'], [0.7, '#1E2F6E'], [1, '#14204F']]) })));
+  portal.add(new THREE.Mesh(new THREE.TorusGeometry(1.33, 0.03, 16, 160), new THREE.MeshBasicMaterial({ color: '#F0B23A' })));
+  const ticks = new THREE.Group();
+  for (let k = 0; k < 60; k++) {
+    const long = k % 5 === 0, tick = new THREE.Mesh(new THREE.PlaneGeometry(0.012, long ? 0.11 : 0.05), new THREE.MeshBasicMaterial({ color: long ? '#F0B23A' : '#78E1FF', transparent: true, opacity: long ? 0.95 : 0.6 }));
+    const ang = (k / 60) * Math.PI * 2;
+    tick.position.set(Math.cos(ang) * 1.5, Math.sin(ang) * 1.5, 0);
+    tick.rotation.z = ang - Math.PI / 2;
+    ticks.add(tick);
+  }
+  portal.add(ticks);
+  // drifting motes of light
+  const motes = Array.from({ length: 34 }, (_, k) => {
+    const m = new THREE.Mesh(new THREE.CircleGeometry(0.012 + (k % 3) * 0.006, 10), new THREE.MeshBasicMaterial({ color: k % 3 ? '#78E1FF' : '#F0B23A', transparent: true, opacity: 0.75 }));
+    m.userData = { x: (Math.random() - 0.5) * 3.4, y: Math.random() * 4 - 2, z: -0.4 + Math.random() * 1.6, v: 0.05 + Math.random() * 0.12 };
+    scene.add(m);
+    return m;
+  });
 
   // the teacher: the photo itself, kept flat so his face and body never warp
   const loader = new THREE.TextureLoader();
@@ -60,7 +87,11 @@ function build(el, { image }) {
   const base = new THREE.Mesh(new THREE.CylinderGeometry(1.12, 1.2, 0.5, 72), navy);
   base.position.set(0, -1.62, 0);
   stage.add(base);
-  const rim = new THREE.Mesh(new THREE.TorusGeometry(1.12, 0.026, 12, 120), brass);
+  // a pool of light under the pedestal
+  const pool = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 1.3), new THREE.MeshBasicMaterial({ map: spot([[0, 'rgba(240,178,58,0.45)'], [0.5, 'rgba(96,170,255,0.14)'], [1, 'rgba(96,170,255,0)']]), transparent: true, depthWrite: false }));
+  pool.position.set(0, -1.86, -0.3);
+  scene.add(pool);
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(1.12, 0.026, 12, 120), new THREE.MeshBasicMaterial({ color: '#F0B23A' }));
   rim.rotation.x = Math.PI / 2;
   rim.position.set(0, -1.37, 0);
   stage.add(rim);
@@ -103,6 +134,8 @@ function build(el, { image }) {
     // he shifts very slightly against the background, which gives depth without bending the photo
     figure.position.x += (-pointer.x * 0.05 - figure.position.x) * 0.08;
     figure.position.y = 0.02 + (calm ? 0 : Math.sin(t * 1.1) * 0.01);
+    ticks.rotation.z = calm ? 0 : t * 0.06;
+    for (const m of motes) { const u = m.userData; m.position.set(u.x + Math.sin(t * 0.4 + u.y) * 0.08, ((u.y + (calm ? 0 : t * u.v) + 2) % 4) - 2, u.z); }
     renderer.render(scene, camera);
   }
   function frame(now) {

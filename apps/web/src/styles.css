@@ -327,3 +327,97 @@ fieldset.field { border: 0; margin: 0; padding: 0; min-width: 0; }
 .rec:hover { background: #a02c3c; }
 .rec.live { animation: recpulse 1s infinite; }
 @keyframes recpulse { 50% { opacity: 0.6; } }
+
+
+/* ==========================================================================
+   The look: a dark, lit "studio" at the top of the site (header, hero and the
+   3D lesson), then cream pages below. Navy, gold, and a cyan for the circuitry.
+   ========================================================================== */
+:root { --night: #0b1330; --night-2: #111c45; --gold: #f0b23a; --cyan: #78e1ff; --mist: #b9c3e0; }
+h1, h2 { font-weight: 800; }
+h2 { font-size: clamp(2.1rem, 4vw, 3.3rem); }
+
+/* header */
+.site-head { background: rgba(11, 19, 48, 0.88); border-bottom: 1px solid rgba(255, 255, 255, 0.09); color: var(--cream); }
+.logo small { color: var(--mist); }
+.nav a:not(.btn):hover { background: rgba(255, 255, 255, 0.09); }
+.nav a.active:not(.btn) { background: var(--gold); color: var(--night); }
+.lang { background: rgba(255, 255, 255, 0.1); }
+.lang button { color: var(--cream); }
+.lang button[aria-pressed='true'] { background: var(--gold); color: var(--night); }
+.menu-btn { background: transparent; border-color: rgba(255, 255, 255, 0.25); color: var(--cream); }
+@media (max-width: 800px) { .nav { background: var(--night); border-bottom-color: rgba(255, 255, 255, 0.12); } }
+
+/* hero */
+.hero { position: relative; color: var(--cream); background: radial-gradient(70rem 40rem at 78% 42%, #1c2e75 0%, transparent 62%), linear-gradient(180deg, var(--night) 0%, var(--night-2) 100%); }
+.circuit { position: absolute; inset: 0; width: 100%; height: 100%; -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.55), #000 55%); mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.55), #000 55%); }
+.hero > .wrap { position: relative; }
+.hero .wrap:not(.rail) { min-height: min(46rem, calc(100vh - 10rem)); }
+.hero h1 { font-size: clamp(2.9rem, 6.4vw, 5.8rem); line-height: 0.98; letter-spacing: -0.035em; text-shadow: 0 2px 30px rgba(11, 19, 48, 0.8); }
+:lang(si) .hero h1, :lang(ta) .hero h1 { font-size: clamp(2.2rem, 4.6vw, 3.9rem); line-height: 1.28; letter-spacing: 0; }
+.hero .lede { color: var(--mist); font-size: 1.25rem; }
+.hero-role { color: var(--mist); }
+.hero-role span { background: var(--gold); color: var(--night); font-weight: 700; }
+.hero3d { height: min(46rem, 84vh); }
+.btn-gold { background: var(--gold); border-color: var(--gold); box-shadow: 0 10px 30px -10px rgba(240, 178, 58, 0.7); }
+.btn-glass { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.35); color: var(--cream); backdrop-filter: blur(6px); }
+.btn-glass:hover { background: rgba(255, 255, 255, 0.16); box-shadow: none; }
+.hero .btn-line { color: var(--cream); border-color: rgba(255, 255, 255, 0.35); }
+.hero .btn-line:hover { background: rgba(255, 255, 255, 0.12); border-color: var(--cream); }
+.hero .btn { padding: 1rem 1.6rem; font-size: 1.05rem; }
+
+/* the class rail along the bottom of the hero */
+.hero .rail { display: flex; flex-wrap: wrap; align-items: center; gap: 0.55rem; min-height: 0; padding-block: 1.3rem 2.2rem; border-top: 1px solid rgba(255, 255, 255, 0.1); }
+.rail span { color: var(--mist); font-weight: 600; margin-right: 0.6rem; }
+.rail a { text-decoration: none; font-family: var(--display); font-weight: 700; color: var(--cream); background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(255, 255, 255, 0.16); transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.15s; }
+.rail a:hover { background: var(--gold); border-color: var(--gold); color: var(--night); transform: translateY(-2px); }
+.rail-grade { width: 3.1rem; height: 3.1rem; border-radius: 50%; display: grid; place-items: center; font-size: 1.25rem; }
+.rail-batch { padding: 0.7rem 1.1rem; border-radius: 999px; font-size: 1rem; }
+@media (max-width: 900px) { .hero3d { height: 27rem; } .hero .wrap:not(.rail) { min-height: 0; } }
+
+/* the 3D lesson, still in the studio */
+.band-stage { background: linear-gradient(180deg, var(--night-2), var(--night)); color: var(--cream); padding-block: clamp(3rem, 6vw, 5rem) clamp(3.5rem, 7vw, 6rem); }
+.band-stage .lede { color: var(--mist); }
+.band-stage .stage { background: #0f1838; border: 1px solid rgba(240, 178, 58, 0.4); box-shadow: 0 0 0 6px rgba(240, 178, 58, 0.06), 0 50px 90px -40px rgba(0, 0, 0, 0.9), 0 0 120px -30px rgba(96, 170, 255, 0.45); }
+.band-stage .stage-bar { border-top-color: rgba(255, 255, 255, 0.1); }
+.band-stage .icon-btn { color: var(--cream); border-color: rgba(255, 255, 255, 0.22); }
+.band-stage .icon-btn:hover { border-color: var(--cream); }
+.band-stage .icon-btn.primary { background: var(--gold); border-color: var(--gold); color: var(--night); }
+.band-stage .progress i { background: rgba(255, 255, 255, 0.14); }
+.band-stage .progress i.on { background: var(--gold); }
+
+/* cream pages: a faint grid, like squared paper for a circuit drawing */
+.band-tint { background-color: var(--cream-2); background-image: linear-gradient(rgba(22, 34, 63, 0.045) 1px, transparent 1px), linear-gradient(90deg, rgba(22, 34, 63, 0.045) 1px, transparent 1px); background-size: 34px 34px; }
+
+/* class tree */
+.branch { border-radius: 28px; box-shadow: var(--shadow); }
+.branch h3 { font-size: 2rem; font-weight: 800; }
+.grade { position: relative; overflow: hidden; background: var(--card); padding: 1.1rem 1.2rem 1.2rem; border-radius: 20px; }
+.grade b { font-size: 3.4rem; font-weight: 800; color: var(--ink); letter-spacing: -0.04em; }
+.grade::after { content: ''; position: absolute; right: -1.4rem; top: -1.4rem; width: 4rem; height: 4rem; border-radius: 50%; background: var(--saffron-soft); transition: transform 0.25s, background 0.25s; }
+.grade:hover { border-color: var(--gold); }
+.grade:hover::after { transform: scale(7); background: var(--gold); }
+.grade > * { position: relative; z-index: 1; }
+.branch-al { background: radial-gradient(30rem 18rem at 100% 0%, #1c2e75, transparent 70%), var(--night); border-color: var(--night); }
+.batch { padding: 1.2rem 1.3rem; border-radius: 18px; }
+.batch:hover { background: var(--gold); border-color: var(--gold); color: var(--night); }
+.batch:hover small { color: var(--night); }
+.batch span { font-size: 1.3rem; }
+
+/* what you get */
+.feature { border-radius: 24px; padding: 1.7rem; transition: transform 0.2s, box-shadow 0.2s; }
+.feature:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+.feature i { width: 3.6rem; height: 3.6rem; border-radius: 16px; background: var(--night); color: var(--gold); }
+.feature h3 { font-size: 1.5rem; }
+
+.cta { background: radial-gradient(34rem 18rem at 85% 0%, #1c2e75, transparent 70%), var(--night); border: 1px solid rgba(240, 178, 58, 0.35); }
+.site-foot { background: var(--night); }
+.meet img { border-radius: 28px; box-shadow: 16px 16px 0 var(--gold); }
+@media (max-width: 560px) {
+  .site-head .wrap { gap: 0.5rem; }
+  .logo { gap: 0.45rem; min-width: 0; }
+  .logo svg { width: 2.1rem; height: 2.1rem; }
+  .logo b { font-size: 1.1rem; white-space: nowrap; }
+  .lang button { padding: 0.3rem 0.5rem; min-width: 2.1rem; font-size: 0.82rem; }
+  .menu-btn { padding: 0.45rem 0.7rem; font-size: 0.9rem; white-space: nowrap; }
+}

@@ -19,7 +19,6 @@ if (!process.env.JWT_SECRET) console.warn('JWT_SECRET is not set. Using a develo
 // local uploads folder otherwise.
 const uploadMode = process.env.BLOB_READ_WRITE_TOKEN ? 'blob' : 'local';
 const BLOB_URL = /^https:\/\/[a-z0-9-]+\.public\.blob\.vercel-storage\.com\//i;
-const pending = []; // file deletions to finish before a reply is sent
 
 const app = express();
 app.disable('x-powered-by');
@@ -29,15 +28,15 @@ if (uploadMode === 'local') app.use('/uploads', express.static(UPLOAD_DIR, { max
 
 // Every API request: read the data first, and write any change before replying.
 // (On Vercel the server may stop the moment the reply is sent.)
-app.use('/api', async (req, res, next) => {
+app.use('/api', (req, res, next) => db.scope(async () => {
   try { await db.load(); } catch (err) { return res.status(503).json({ error: err.message }); }
   const send = res.json.bind(res);
   res.json = (body) => {
-    Promise.all(pending.splice(0)).then(() => db.flush()).then(() => send(body), (err) => { console.error(err); res.status(500); send({ error: 'The change could not be saved. Try again.' }); });
+    db.flush().then(() => send(body), (err) => { console.error(err); res.status(500); send({ error: 'The change could not be saved. Try again.' }); });
     return res;
   };
   next();
-});
+}));
 
 /* ---------- helpers ---------- */
 const str = (v, max = 300) => String(v ?? '').trim().slice(0, max);
@@ -46,7 +45,7 @@ const fail = (res, status, message) => res.status(status).json({ error: message 
 const findLesson = (id) => { for (const p of db.programs) { const i = p.lessons.findIndex((l) => l.id === id); if (i >= 0) return { program: p, index: i, lesson: p.lessons[i] }; } return null; };
 function removeUpload(url) {
   if (!url) return;
-  if (BLOB_URL.test(url)) pending.push(del(url).catch(() => {}));
+  if (BLOB_URL.test(url)) db.defer(del(url).catch(() => {}));
   else if (url.startsWith('/uploads/')) fs.rm(path.join(UPLOAD_DIR, path.basename(url)), { force: true }, () => {});
 }
 
