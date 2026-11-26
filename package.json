@@ -1,0 +1,29 @@
+{
+  "name": "ict-portfolio",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Trilingual portfolio and class site for an ICT teacher, with a 3D hero and lesson-wise notes, tutes and videos",
+  "scripts": {
+    "dev": "pnpm -r --parallel run dev",
+    "build": "pnpm --filter web run build",
+    "start": "pnpm --filter api run start",
+    "reset": "pnpm --filter api run reset"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  },
+  "type": "module",
+  "dependencies": {
+    "@vercel/blob": "^2.0.0",
+    "bcryptjs": "^2.4.3",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "multer": "^1.4.5-lts.1"
+  },
+  "packageManager": "pnpm@9.15.9"
+}
