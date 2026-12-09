@@ -9,7 +9,7 @@ const lesson = (en, si, ta) => ({ id: crypto.randomUUID(), title: L(en, si, ta),
 export function seed() {
   const profile = {
     brand: 'ICT Class',
-    name: 'Teacher Name',
+    name: 'Yasiru Rathnayaka',
     role: L('ICT teacher', 'ICT ගුරුවරයා', 'ICT ஆசிரியர்'),
     headline: L('ICT made simple, from Grade 6 to A/L.', '6 ශ්‍රේණියේ සිට උසස් පෙළ දක්වා ICT සරලව.', 'தரம் 6 முதல் உயர் தரம் வரை ICT எளிமையாக.'),
     intro: L(

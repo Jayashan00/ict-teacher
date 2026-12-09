@@ -32,7 +32,7 @@ all saved data and brings back the starting content.
 
 ## First things to change (Admin, Profile tab)
 
-- The teacher's name and site name (they start as "Teacher Name" and "ICT Class")
+- The teacher's name and site name (they start as "Yasiru Rathnayaka" and "ICT Class")
 - The About text and qualifications (placeholders)
 - Phone, WhatsApp number, email, location
 

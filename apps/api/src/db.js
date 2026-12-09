@@ -42,6 +42,13 @@ function writeFile() {
   fs.renameSync(tmp, FILE);
 }
 
+// Sites saved before the teacher's name was set still hold the placeholder: put his name in.
+function named(state) {
+  if (state.profile?.name !== 'Teacher Name') return false;
+  state.profile.name = 'Yasiru Rathnayaka';
+  return true;
+}
+
 export const db = {
   // Runs one request with its own working copy (see above).
   scope(fn) { return dataMode === 'redis' ? perRequest.run({ state: null, dirty: false, pending: [] }, fn) : fn(); },
@@ -51,7 +58,7 @@ export const db = {
     const b = box();
     if (dataMode === 'redis') {
       const raw = await redis(['GET', KEY]);
-      if (raw) b.state = typeof raw === 'string' ? JSON.parse(raw) : raw;
+      if (raw) { b.state = typeof raw === 'string' ? JSON.parse(raw) : raw; if (named(b.state)) b.dirty = true; }
       else { b.state = seed(); await redis(['SET', KEY, JSON.stringify(b.state)]); }
       return;
     }
@@ -59,7 +66,7 @@ export const db = {
     if (process.env.VERCEL) throw new Error('No database is connected. In Vercel, open Storage, add an Upstash Redis database to this project, then redeploy.');
     fs.mkdirSync(DATA_DIR, { recursive: true });
     fs.mkdirSync(UPLOAD_DIR, { recursive: true });
-    if (fs.existsSync(FILE)) b.state = JSON.parse(fs.readFileSync(FILE, 'utf8'));
+    if (fs.existsSync(FILE)) { b.state = JSON.parse(fs.readFileSync(FILE, 'utf8')); if (named(b.state)) writeFile(); }
     else { b.state = seed(); writeFile(); console.log('Created data/db.json with the starting content.'); }
   },
   // Marks the data as changed. Files are written straight away; Redis is written
